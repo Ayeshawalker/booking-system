@@ -1,74 +1,88 @@
 # Couples Counselling Agreement
 
-## Our work together
+## Working together
 
-This agreement sets out how we will work together. Please ask about anything that is unclear before signing.
+This agreement explains how I work and what you can expect. Please ask me about anything that is unclear; I want you both to feel able to make an informed choice before signing.
 
-The relationship and the work you agree to undertake together are the focus. I will aim to work fairly with both partners and will not take sides.
+The relationship and the work you have chosen to undertake together are at the centre of our sessions. I will aim to listen to both of you, work fairly and respectfully, and not take sides.
 
 ## Sessions
 
-Couples sessions are **80 minutes**. Both partners are encouraged to attend consistently. If one person cannot attend, we will agree whether to rearrange, meet individually as part of the couples work, or pause that session.
+Couples sessions last **80 minutes**. I encourage you both to attend consistently, as this can help support the work you are doing together. If one of you cannot attend, we can discuss whether it would be best to rearrange, meet individually as part of the couples work, or pause that session.
 
-Sessions are usually booked directly after one another. If you arrive late, we will therefore still need to finish at the agreed time so that the next person is not kept waiting.
+Sessions are usually booked directly after one another. If you arrive late, we will still need to finish at the agreed time so that the next person is not kept waiting. Thank you for understanding.
 
 ## Confidentiality
 
-Confidentiality is very important to me. However, if I feel that there may be a risk of harm to either partner or another person, I may need to share relevant information to help keep people safe.
+I understand how important confidentiality is. If I become concerned that you or someone else may be at risk of harm, I may need to share relevant information to help keep people safe. Wherever possible, I will speak with you first.
 
-Wherever possible, I will always endeavour to speak with you first.
+## Individual sessions and the no-secrets policy
 
-## Individual sessions and no-secrets policy
+Individual sessions can sometimes be helpful within couples counselling, giving each of you space to explore your thoughts and feelings more fully.
 
-Individual sessions can be very helpful at certain points during couples counselling, giving each person space to explore their thoughts and feelings more fully.
-
-As these sessions are part of the couples work, anything shared individually may be brought into a joint session where it is relevant. This will be handled sensitively, and I will support you in thinking about how best to share it. I will not automatically repeat every detail, but I cannot agree to keep secrets that would affect the relationship or my ability to work fairly with you both.
+Because these sessions are part of our work together as a couple, something shared individually may need to be brought into a joint session if it is relevant to the relationship or our work. I will handle this sensitively and support you in thinking about how and when it might be shared. I will not automatically repeat every detail, but I cannot agree to keep secrets that could affect the relationship or my ability to work fairly with you both.
 
 ## Your agreed fees
 
+The agreed fees are:
+
 {{AGREED_FEES}}
 
-Both partners are responsible for ensuring the fee is paid, unless we agree otherwise in writing. Payment is due within the period shown on the invoice. Fees may be reviewed no more than once in a 12-month period. I will give at least four weeks’ notice of any proposed change.
+Unless we agree otherwise in writing, both partners are responsible for ensuring the fee is paid. Payment is due within the period shown on the invoice.
 
-## Cancellation and changes
+Fees may be reviewed no more than once in any 12-month period. I will give you at least four weeks’ notice of any proposed change.
 
-Please give at least **48 clear hours’ notice** to cancel, rearrange or shorten an appointment. A session cancelled or missed with less than 48 hours’ notice **will need to be charged at the agreed fee**. If an 80-minute appointment is shortened with less than 48 hours’ notice, the agreed 80-minute fee will still need to be charged. Genuine emergencies or exceptional circumstances may be considered individually.
+## Cancellations and changes
+
+I ask for at least **48 clear hours’ notice** if you need to cancel, rearrange or shorten an appointment. I appreciate that plans can change; however, a session cancelled or missed with less than 48 hours’ notice will still need to be charged at the agreed fee.
+
+If an 80-minute appointment is shortened with less than 48 hours’ notice, the agreed 80-minute fee will still apply. Genuine emergencies or exceptional circumstances may be considered individually.
 
 ## Contact between sessions
 
-WhatsApp or email may be used for appointments, invoices and brief administrative messages. These channels are not monitored continuously and are not suitable for therapy or crisis support. Therapeutic material is best discussed during a booked session.
+You are welcome to use WhatsApp or email for appointments, invoices and brief administrative messages. These channels are not monitored continuously and are not suitable for therapy or crisis support. Therapeutic material is best discussed during a booked session.
 
 ## Online sessions
 
-Each person should join from a private space with a reliable connection where possible and a suitably charged device. Please minimise interruptions and do not join while driving or doing anything that needs your full attention. If technology interrupts the session, please rejoin as soon as you are able; I will do the same.
+For online sessions, please join from a private space with a reliable connection and a suitably charged device where possible. Please minimise interruptions and avoid joining while driving or doing anything that needs your full attention.
+
+If technology interrupts our session, please rejoin as soon as you are able; I will do the same.
 
 ## Readiness and the therapeutic setting
 
-Please do not attend a session while under the influence of alcohol or non-prescribed drugs. Prescribed medication should be taken in accordance with your clinician’s advice. If I believe that intoxication means a session cannot proceed safely or meaningfully, I may pause or end the session and the late-cancellation fee may still apply.
+To help us use our time safely and meaningfully, please do not attend a session while under the influence of alcohol or non-prescribed drugs. Please take prescribed medication in accordance with your clinician’s advice.
 
-Comfortable and informal clothing is entirely welcome. I ask only that you are both dressed in a way that is suitable for a shared professional therapeutic space, so that clear and respectful boundaries are maintained whether we meet online or in person.
+If I believe intoxication means a session cannot proceed safely or meaningfully, I may need to pause or end it. The late-cancellation fee may still apply.
+
+Comfortable, informal clothing is welcome. I ask only that you are both dressed appropriately for a shared professional therapeutic space, whether we meet online or in person.
 
 ## Records and recordings
 
-I keep brief, relevant records. My Privacy Notice explains how information is used, protected, retained and deleted. Sessions must not be recorded, photographed, transcribed or processed with an AI tool unless everyone has expressly agreed beforehand.
+I keep brief, relevant records of our work. My Privacy Notice explains how information is used, protected, retained and deleted.
+
+Please do not record, photograph, transcribe or process sessions with an AI tool unless everyone has expressly agreed beforehand.
 
 ## Professional and social boundaries
 
-Our relationship is professional. I will not knowingly connect with current clients through personal social-media accounts. If we happen to meet in public, I will not acknowledge either of you first, in order to protect your privacy and confidentiality. You are, of course, welcome to acknowledge me if you wish.
+Our relationship is a professional one. I will not knowingly connect with current clients through personal social-media accounts.
+
+If we happen to meet in public, I will not acknowledge either of you first, to help protect your privacy and confidentiality. You are welcome to acknowledge me if you wish.
 
 ## Safety and suitability
 
-Couples counselling may not be suitable where there is coercion, intimidation, violence or an inability to participate freely. I may pause joint sessions, review safety, or recommend other support.
+Couples counselling may not be suitable where there is coercion, intimidation, violence or an inability to participate freely. If concerns arise, I may need to pause joint sessions, review safety with you, or recommend other support.
 
-Therapy is not an emergency service. If there is immediate danger, call **999** or attend A&E. For urgent medical help, contact **NHS 111**. Samaritans can be contacted on **116 123**.
+Therapy is not an emergency service. If there is immediate danger, call **999** or go to A&E. For urgent medical help, contact **NHS 111**. Samaritans can be contacted on **116 123**.
 
 ## Ending counselling
 
-Either partner may ask to end counselling. Where possible, it can be helpful to use a final session to review the work and plan the ending. I may pause or end the work if it is no longer safe, suitable, within my competence or therapeutically helpful.
+Either partner may ask to end counselling. Where it feels helpful, a final session can give us time to review the work and think about how best to end.
+
+I may need to pause or end our work if it is no longer safe, suitable, within my competence or therapeutically helpful.
 
 ## Agreement and electronic signatures
 
-By signing, each partner confirms that they have read and understood this agreement, had the opportunity to ask questions, and agree to these terms. Each partner signs separately using the same private link.
+By signing, each of you confirms that you have read and understood this agreement, had the opportunity to ask questions, and agree to these terms. You will each sign separately using the same private link.
 
 **Partner one:** Full name, electronic signature and date
 
