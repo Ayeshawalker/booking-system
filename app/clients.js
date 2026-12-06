@@ -305,6 +305,7 @@
       ["", "Forms ▾"],
       ["Individual", "General intake"],
       ["Betrayal trauma", "Betrayal trauma intake"],
+      ["Relationship repair after disclosure", "Relationship repair after full disclosure"],
       ["Partner initial intake", "Healing Betrayal Trauma - Partner Intake Form"],
       ["Partner betrayal trauma", "Relationship Betrayal – Partner Assessment & Reflection Form"],
       ["Impact statement", "Impact Statement"],
@@ -574,6 +575,33 @@
     partner_initial_feelings: "What are you experiencing at present?",
     partner_initial_current_support: "Are you receiving other counselling, couples therapy or specialist support?",
     partner_initial_goals: "Which areas would you like help with?",
+    relationship_betrayal_nature: "Which betrayal experiences are relevant to you?",
+    relationship_betrayal_nature_other: "If you selected ‘Other’, how would you describe the betrayal experience?",
+    relationship_discovery_timing: "Approximately when did you become aware of what happened?",
+    relationship_discovery_pattern: "Was there one main disclosure or discovery, or have there been several?",
+    relationship_discovery_method: "How did you become aware of what happened?",
+    relationship_disclosure_clarity: "Do you feel you have a clear enough picture of what happened for now? Is anything still unclear or unresolved?",
+    relationship_impact_summary: "How would you describe the impact of what happened on you?",
+    relationship_current_context: "What is the present situation in your relationship?",
+    relationship_behavior_over: "Is the affair or behaviour now over?",
+    relationship_contact: "Are you or your partner currently in contact with the other person?",
+    relationship_contact_details: "If there is continuing contact, what are the circumstances?",
+    relationship_children: "Are there children or dependants affected by the situation?",
+    relationship_legal_processes: "Are there legal, separation or divorce processes underway?",
+    relationship_living_arrangements: "What are your current living arrangements?",
+    relationship_boundaries: "Have any boundaries or agreements been made since the disclosure? What has been helpful or difficult about them?",
+    relationship_emotional_impact: "How has this affected you emotionally?",
+    relationship_physical_impact: "How has this affected you physically, including sleep or appetite?",
+    relationship_daily_impact: "How is this affecting day-to-day life and relationships?",
+    relationship_work_impact: "How is this affecting work, study or caring responsibilities?",
+    relationship_sexual_impact: "Has this affected your sexual wellbeing, sexual relationship, sense of sexual safety, desire, confidence or how you experience your sexuality?",
+    relationship_safety_concerns: "Is there anything about your current relationship or home situation that leaves you feeling unsafe, frightened, pressured or unable to make your own choices?",
+    relationship_contact_safety: "Is there anything that would help me contact or support you safely?",
+    relationship_goal: "What would you like the relationship work to help you with at this point?",
+    relationship_repair_meaning: "What would working on the relationship mean to you?",
+    relationship_trust_needs: "What would you need to see or experience for trust or a sense of safety to begin to grow?",
+    relationship_repair_boundaries: "Are there boundaries or changes that feel important to you right now?",
+    relationship_repair_concerns: "What concerns, if any, do you have about working on the relationship together?",
   };
 
   function renderIntakeAnswers(answers) {
@@ -603,14 +631,16 @@
     controls.intakeSigningLink.value = url;
     document.querySelector("#open-intake-link").href = url;
     const firstName = intakeClient.first_name || "there";
-    const formLabel = intake.form_type === "Impact statement" ? "Impact Statement" : intake.form_type === "Partner initial intake" ? "Healing Betrayal Trauma - Partner Intake Form" : intake.form_type === "Partner betrayal trauma" ? "Relationship Betrayal – Partner Assessment & Reflection Form" : intake.form_type === "Betrayal trauma" ? "betrayal trauma therapy intake form" : "therapy intake form";
+    const formLabel = intake.form_type === "Impact statement" ? "Impact Statement" : intake.form_type === "Partner initial intake" ? "Healing Betrayal Trauma - Partner Intake Form" : intake.form_type === "Partner betrayal trauma" ? "Relationship Betrayal – Partner Assessment & Reflection Form" : intake.form_type === "Relationship repair after disclosure" ? "Relationship repair after full disclosure intake form" : intake.form_type === "Betrayal trauma" ? "betrayal trauma therapy intake form" : "therapy intake form";
     const text = `Hi ${firstName}, here is your private ${formLabel} to complete: ${url}`;
     document.querySelector("#whatsapp-intake-link").href = `https://wa.me/?text=${encodeURIComponent(text)}`;
     const statusLabel = intake.form_type === "Partner initial intake"
       ? "Healing Betrayal Trauma - Partner Intake Form"
       : intake.form_type === "Partner betrayal trauma"
         ? "Relationship Betrayal – Partner Assessment & Reflection Form"
-      : `${intake.form_type}${intake.form_type === "Impact statement" ? "" : " intake"}`;
+        : intake.form_type === "Relationship repair after disclosure"
+          ? "Relationship repair after full disclosure"
+          : `${intake.form_type}${intake.form_type === "Impact statement" ? "" : " intake"}`;
     controls.intakeStatus.textContent = `${statusLabel} · ${intake.status}`;
     if (intake.status === "Completed") {
       const signedDate = intake.signed_at ? new Intl.DateTimeFormat("en-GB", { dateStyle: "long" }).format(new Date(intake.signed_at)) : "date unavailable";
@@ -624,7 +654,7 @@
     intakeManagerType = requestedType;
     const specialities = Array.isArray(client.specialities) ? client.specialities : [];
     controls.intakeFormType.value = requestedType || (specialities.includes("Betrayal trauma") ? "Betrayal trauma" : "Individual");
-    const documentLabel = requestedType === "Impact statement" ? "Impact Statement" : requestedType === "Partner initial intake" ? "Healing Betrayal Trauma - Partner Intake Form" : requestedType === "Partner betrayal trauma" ? "Relationship Betrayal – Partner Assessment & Reflection Form" : requestedType === "Betrayal trauma" ? "Betrayal trauma intake" : requestedType === "Individual" ? "General intake" : "Intake form";
+    const documentLabel = requestedType === "Impact statement" ? "Impact Statement" : requestedType === "Partner initial intake" ? "Healing Betrayal Trauma - Partner Intake Form" : requestedType === "Partner betrayal trauma" ? "Relationship Betrayal – Partner Assessment & Reflection Form" : requestedType === "Relationship repair after disclosure" ? "Relationship repair after full disclosure" : requestedType === "Betrayal trauma" ? "Betrayal trauma intake" : requestedType === "Individual" ? "General intake" : "Intake form";
     controls.intakeDialogTitle.textContent = `${documentLabel} · ${clientNames(client)}`; showIntake(null);
     controls.intakeFormTypeField.hidden = requestedType === "Impact statement";
     controls.intakeDialog.showModal();
@@ -647,8 +677,11 @@
   async function createIntakeLink() {
     if (!intakeClient) return;
     controls.createIntakeButton.disabled = true; controls.intakeMessage.textContent = "Creating the private form link…";
+    const formType = intakeManagerType || controls.intakeFormType.value;
     const { data, error } = await supabaseClient.from("client_intake_forms").insert({
-      client_id: intakeClient.id, form_type: intakeManagerType || controls.intakeFormType.value, form_version: "2026-09-16", created_by: admin.user.id,
+      client_id: intakeClient.id, form_type: formType,
+      form_version: formType === "Relationship repair after disclosure" ? "2026-12-06" : "2026-09-16",
+      created_by: admin.user.id,
     }).select("id,form_type,form_version,access_token,status,answers,signer_name,signed_at,created_at").single();
     if (error) controls.intakeMessage.textContent = "The link could not be created. " + error.message;
     else {

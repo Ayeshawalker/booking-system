@@ -120,6 +120,82 @@
           <label>Is there anything about your early relationships or caregiving that feels relevant to your support now?<textarea name="family_origin_context" rows="4"></textarea></label>
         </fieldset>
 
+        <fieldset class="relationship-repair-intake-only" hidden><legend>2. What brings you to relationship work after disclosure</legend>
+          <label id="relationship-what-happened-field">Please tell me, in your own words, what has brought you to therapy at this time and what you hope to explore in relation to your relationship.<textarea name="what_happened" rows="5" aria-describedby="relationship-intake-core-answer-help"></textarea></label>
+          <p id="relationship-intake-core-answer-help" class="intake-field-error" hidden>Please answer this question or the highlighted question in section 10 before submitting.</p>
+          <p>Which experiences are relevant to you? Select any that apply.</p>
+          <div class="form-grid">
+            <label class="agreement-choice"><input type="checkbox" name="relationship_betrayal_nature" value="Infidelity" /> Infidelity</label>
+            <label class="agreement-choice"><input type="checkbox" name="relationship_betrayal_nature" value="Emotional affair or relationship" /> Emotional affair or relationship</label>
+            <label class="agreement-choice"><input type="checkbox" name="relationship_betrayal_nature" value="Pornography-related issues" /> Pornography-related issues</label>
+            <label class="agreement-choice"><input type="checkbox" name="relationship_betrayal_nature" value="Financial deception" /> Financial deception</label>
+            <label class="agreement-choice"><input type="checkbox" name="relationship_betrayal_nature" value="Secret behaviours" /> Secret behaviours</label>
+            <label class="agreement-choice"><input type="checkbox" name="relationship_betrayal_nature" value="Repeated lying" /> Repeated lying</label>
+            <label class="agreement-choice"><input type="checkbox" name="relationship_betrayal_nature" value="Other" /> Other</label>
+          </div>
+          <label>If you selected “Other”, please briefly describe it.<textarea name="relationship_betrayal_nature_other" rows="3"></textarea></label>
+          <label>Approximately when did you become aware of what happened?<textarea name="relationship_discovery_timing" rows="3"></textarea></label>
+          <label>Was there one main disclosure or discovery, or have there been several?<select name="relationship_discovery_pattern"><option value="">Please choose</option><option>One main disclosure or discovery</option><option>Several disclosures or discoveries</option><option>Information emerged gradually</option><option>It is still emerging or uncertain</option><option>Prefer to discuss in session</option></select></label>
+          <label>How did you become aware of what happened?<textarea name="relationship_discovery_method" rows="3"></textarea></label>
+          <label>Do you feel you have a clear enough picture of what happened for now? Is anything still unclear or unresolved?<textarea name="relationship_disclosure_clarity" rows="4"></textarea></label>
+          <label>How would you describe the impact of what happened on you?<textarea name="relationship_impact_summary" rows="4"></textarea></label>
+          <label>What is the present situation in your relationship?<textarea name="relationship_current_context" rows="3"></textarea></label>
+        </fieldset>
+
+        <fieldset class="relationship-repair-intake-only" hidden><legend>3. Your present circumstances and boundaries</legend><div class="form-grid">
+          <label>Is the affair or behaviour now over?<select name="relationship_behavior_over"><option value="">Please choose</option><option>Yes</option><option>No</option><option>Unsure</option><option>Prefer to discuss in session</option></select></label>
+          <label>Are you or your partner currently in contact with the other person?<select name="relationship_contact"><option value="">Please choose</option><option>No</option><option>Yes</option><option>Unsure</option><option>Prefer to discuss in session</option></select></label>
+          <label>If there is continuing contact, what are the circumstances?<textarea name="relationship_contact_details" rows="3"></textarea></label>
+          <label>Are there children or dependants affected by the situation?<textarea name="relationship_children" rows="3"></textarea></label>
+          <label>Are there legal, separation or divorce processes underway?<textarea name="relationship_legal_processes" rows="3"></textarea></label>
+          <label>What are your current living arrangements?<textarea name="relationship_living_arrangements" rows="3"></textarea></label>
+        </div>
+          <label>Have any boundaries or agreements been made since the disclosure? What has been helpful or difficult about them?<textarea name="relationship_boundaries" rows="4"></textarea></label>
+        </fieldset>
+
+        <fieldset class="relationship-repair-intake-only" hidden><legend>4. How this has affected you</legend><div class="form-grid">
+          <label>Emotionally<textarea name="relationship_emotional_impact" rows="4"></textarea></label>
+          <label>Physically, including sleep or appetite<textarea name="relationship_physical_impact" rows="4"></textarea></label>
+          <label>Day-to-day life and relationships<textarea name="relationship_daily_impact" rows="4"></textarea></label>
+          <label>Work, study or caring responsibilities<textarea name="relationship_work_impact" rows="4"></textarea></label>
+        </div>
+          <label>Has this affected your sexual wellbeing, sexual relationship, sense of sexual safety, desire, confidence or how you experience your sexuality? Please share only what feels comfortable. You may also choose to discuss this with me in a session.<textarea name="relationship_sexual_impact" rows="4" placeholder="Optional — you can write ‘Prefer to discuss in session’. "></textarea></label>
+        </fieldset>
+
+        <fieldset class="relationship-repair-intake-only" hidden><legend>5. Safety and practical considerations</legend>
+          <p>This brief, optional question helps me consider whether there is anything I should take into account when contacting or supporting you.</p>
+          <label>Is there anything about your current relationship or home situation that leaves you feeling unsafe, frightened, pressured or unable to make your own choices?<select name="relationship_safety_concerns"><option value="">Please choose</option><option>No</option><option>Yes</option><option>Unsure</option><option>Prefer to discuss in session</option></select></label>
+          <label>If you would like to, tell me anything that would help me contact or support you safely.<textarea name="relationship_contact_safety" rows="4"></textarea></label>
+        </fieldset>
+
+        <fieldset class="relationship-repair-intake-only" hidden><legend>6. What you hope to work towards</legend>
+          <p>People come to relationship work after disclosure with different hopes and at different stages. You do not need to have decided what the future of the relationship will be.</p>
+          <label>What would you like the relationship work to help you with at this point?<textarea name="relationship_goal" rows="4"></textarea></label>
+          <label>What would working on the relationship mean to you?<textarea name="relationship_repair_meaning" rows="4"></textarea></label>
+          <label>What would you need to see or experience for trust or a sense of safety to begin to grow?<textarea name="relationship_trust_needs" rows="4"></textarea></label>
+          <label>Are there boundaries or changes that feel important to you right now?<textarea name="relationship_repair_boundaries" rows="4"></textarea></label>
+          <label>What concerns, if any, do you have about working on the relationship together?<textarea name="relationship_repair_concerns" rows="4"></textarea></label>
+          <label>What have you found yourself doing to cope or get through this?<textarea name="coping_responses" rows="4"></textarea></label>
+          <label>Who, if anyone, currently supports you?<textarea name="support_network" rows="4"></textarea></label>
+        </fieldset>
+
+        <fieldset class="relationship-repair-intake-only" hidden><legend>7. Family of origin</legend>
+          <p>This section is optional. Earlier experiences can sometimes help us understand present relationship patterns, but you do not need to share anything you would rather discuss in person.</p>
+          <label>How would you describe your childhood environment?<textarea name="childhood_environment" rows="4"></textarea></label>
+          <p>Were any of the following present in your family while you were growing up? Select any that apply.</p>
+          <div class="form-grid">
+            <label class="agreement-choice"><input type="checkbox" name="family_origin_experiences" value="Emotional neglect" /> Emotional neglect</label>
+            <label class="agreement-choice"><input type="checkbox" name="family_origin_experiences" value="Addiction" /> Addiction</label>
+            <label class="agreement-choice"><input type="checkbox" name="family_origin_experiences" value="Domestic conflict" /> Domestic conflict</label>
+            <label class="agreement-choice"><input type="checkbox" name="family_origin_experiences" value="Physical abuse" /> Physical abuse</label>
+            <label class="agreement-choice"><input type="checkbox" name="family_origin_experiences" value="Emotional abuse" /> Emotional abuse</label>
+            <label class="agreement-choice"><input type="checkbox" name="family_origin_experiences" value="Parentification or taking on adult responsibilities early" /> Parentification or taking on adult responsibilities early</label>
+            <label class="agreement-choice"><input type="checkbox" name="family_origin_experiences" value="Unpredictable caregiving" /> Unpredictable caregiving</label>
+            <label class="agreement-choice"><input type="checkbox" name="family_origin_experiences" value="None of the above" /> None of the above</label>
+          </div>
+          <label>Is there anything about your early relationships or caregiving that feels relevant to your support now?<textarea name="family_origin_context" rows="4"></textarea></label>
+        </fieldset>
+
         <fieldset class="general-intake-only" hidden><legend>2. What brings you to therapy</legend>
           <label id="general-what-happened-field">Please tell me, in your own words, what has brought you to therapy.<textarea name="what_happened" rows="5" aria-describedby="general-intake-core-answer-help"></textarea></label>
           <p id="general-intake-core-answer-help" class="intake-field-error" hidden>Please answer this question or the highlighted question about your hopes for therapy before submitting.</p>
@@ -163,6 +239,6 @@
       <p class="agreement-privacy-link"><a href="privacy-notice.html" target="_blank" rel="noopener">Read the Privacy Notice</a></p>
     </main>
     <script src="config.js"></script>
-    <script src="sign-intake.js?v=20260819-betrayal-form-context"></script>
+    <script src="sign-intake.js?v=20261206-post-disclosure-intake"></script>
   </body>
 </html>

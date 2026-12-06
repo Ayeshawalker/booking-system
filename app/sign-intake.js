@@ -11,16 +11,25 @@
 
   function configureFormType(formType) {
     const betrayal = formType === "Betrayal trauma";
-    document.querySelector("#intake-public-title").textContent = betrayal ? "Betrayal trauma therapy" : "Individual therapy";
+    const relationshipRepair = formType === "Relationship repair after disclosure";
+    document.querySelector("#intake-public-title").textContent = betrayal
+      ? "Betrayal trauma therapy"
+      : relationshipRepair
+        ? "Relationship work after full disclosure"
+        : "Individual therapy";
     document.querySelectorAll(".betrayal-intake-only").forEach((section) => {
       section.hidden = !betrayal;
       section.querySelectorAll("input, select, textarea").forEach((control) => { control.disabled = !betrayal; });
     });
     document.querySelectorAll(".general-intake-only").forEach((section) => {
-      section.hidden = betrayal;
-      section.querySelectorAll("input, select, textarea").forEach((control) => { control.disabled = betrayal; });
+      section.hidden = betrayal || relationshipRepair;
+      section.querySelectorAll("input, select, textarea").forEach((control) => { control.disabled = betrayal || relationshipRepair; });
     });
-    const numbers = betrayal ? ["8.", "9.", "10.", "11."] : ["3.", "4.", "5.", "6."];
+    document.querySelectorAll(".relationship-repair-intake-only").forEach((section) => {
+      section.hidden = !relationshipRepair;
+      section.querySelectorAll("input, select, textarea").forEach((control) => { control.disabled = !relationshipRepair; });
+    });
+    const numbers = betrayal || relationshipRepair ? ["8.", "9.", "10.", "11."] : ["3.", "4.", "5.", "6."];
     document.querySelectorAll(".intake-section-number").forEach((node, index) => { node.textContent = numbers[index]; });
   }
 
@@ -50,10 +59,10 @@
     return answers;
   }
   function clearCoreAnswerErrors() {
-    ["#what-happened-field", "#general-what-happened-field", "#therapy-hopes-field"].forEach((selector) => {
+    ["#what-happened-field", "#general-what-happened-field", "#relationship-what-happened-field", "#therapy-hopes-field"].forEach((selector) => {
       form.querySelector(selector)?.classList.remove("intake-field-invalid");
     });
-    ["#intake-core-answer-help", "#general-intake-core-answer-help", "#intake-goal-answer-help"].forEach((selector) => {
+    ["#intake-core-answer-help", "#general-intake-core-answer-help", "#relationship-intake-core-answer-help", "#intake-goal-answer-help"].forEach((selector) => {
       const help = form.querySelector(selector);
       if (help) help.hidden = true;
     });
@@ -63,16 +72,26 @@
     const first = [...form.querySelectorAll('[name="what_happened"]')].find((control) => !control.disabled);
     const second = form.elements.therapy_hopes;
     if (String(first.value || "").trim() || String(second.value || "").trim()) return true;
-    [intake.form_type === "Betrayal trauma" ? "#what-happened-field" : "#general-what-happened-field", "#therapy-hopes-field"].forEach((selector) => {
+    const firstFieldSelector = intake.form_type === "Betrayal trauma"
+      ? "#what-happened-field"
+      : intake.form_type === "Relationship repair after disclosure"
+        ? "#relationship-what-happened-field"
+        : "#general-what-happened-field";
+    const firstHelpSelector = intake.form_type === "Betrayal trauma"
+      ? "#intake-core-answer-help"
+      : intake.form_type === "Relationship repair after disclosure"
+        ? "#relationship-intake-core-answer-help"
+        : "#general-intake-core-answer-help";
+    [firstFieldSelector, "#therapy-hopes-field"].forEach((selector) => {
       form.querySelector(selector)?.classList.add("intake-field-invalid");
     });
-    [intake.form_type === "Betrayal trauma" ? "#intake-core-answer-help" : "#general-intake-core-answer-help", "#intake-goal-answer-help"].forEach((selector) => {
+    [firstHelpSelector, "#intake-goal-answer-help"].forEach((selector) => {
       const help = form.querySelector(selector);
       if (help) help.hidden = false;
     });
     message.textContent = "Please answer one of the two highlighted questions before submitting.";
     first.focus({ preventScroll: true });
-    form.querySelector(intake.form_type === "Betrayal trauma" ? "#what-happened-field" : "#general-what-happened-field")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    form.querySelector(firstFieldSelector)?.scrollIntoView({ behavior: "smooth", block: "center" });
     return false;
   }
   [...form.querySelectorAll('[name="what_happened"]')].forEach((control) => control.addEventListener("input", clearCoreAnswerErrors));
@@ -101,10 +120,13 @@
   (async () => {
     try {
       if (previewType) {
+        const normalizedPreviewType = previewType.toLowerCase();
         intake = {
-          form_type: previewType.toLowerCase() === "betrayal"
+          form_type: normalizedPreviewType === "betrayal"
             ? "Betrayal trauma"
-            : "Individual",
+            : normalizedPreviewType === "relationship-repair"
+              ? "Relationship repair after disclosure"
+              : "Individual",
         };
         configureFormType(intake.form_type);
         loading.hidden = true;
