@@ -12,11 +12,13 @@
   function configureFormType(formType) {
     const betrayal = formType === "Betrayal trauma";
     const relationshipRepair = formType === "Relationship repair after disclosure";
-    document.querySelector("#intake-public-title").textContent = betrayal
+    const title = betrayal
       ? "Betrayal trauma therapy"
       : relationshipRepair
-        ? "Relationship Work After Disclosure — Partner Affected by Betrayal"
+        ? "Relationship repair after full disclosure for the betrayed partner"
         : "Individual therapy";
+    document.querySelector("#intake-public-title").textContent = title;
+    document.title = `${title} | Ayesha Jane`;
     document.querySelectorAll(".betrayal-intake-only").forEach((section) => {
       section.hidden = !betrayal;
       section.querySelectorAll("input, select, textarea").forEach((control) => { control.disabled = !betrayal; });

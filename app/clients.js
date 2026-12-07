@@ -305,8 +305,8 @@
       ["", "Forms ▾"],
       ["Individual", "General intake"],
       ["Betrayal trauma", "Betrayal trauma intake"],
-      ["Relationship repair after disclosure", "After Disclosure — Partner Affected by Betrayal"],
-      ["Partner relationship after disclosure", "After Disclosure — Partner Reflecting on Their Choices"],
+      ["Relationship repair after disclosure", "Relationship repair after full disclosure for the betrayed partner"],
+      ["Partner relationship after disclosure", "Relationship repair after full disclosure"],
       ["Partner initial intake", "Healing Betrayal Trauma - Partner Intake Form"],
       ["Partner betrayal trauma", "Relationship Betrayal – Partner Assessment & Reflection Form"],
       ["Impact statement", "Impact Statement"],
@@ -688,7 +688,7 @@
     controls.intakeSigningLink.value = url;
     document.querySelector("#open-intake-link").href = url;
     const firstName = intakeClient.first_name || "there";
-    const formLabel = intake.form_type === "Impact statement" ? "Impact Statement" : intake.form_type === "Partner initial intake" ? "Healing Betrayal Trauma - Partner Intake Form" : intake.form_type === "Partner betrayal trauma" ? "Relationship Betrayal – Partner Assessment & Reflection Form" : intake.form_type === "Partner relationship after disclosure" ? "After Disclosure — Partner Reflecting on Their Choices" : intake.form_type === "Relationship repair after disclosure" ? "After Disclosure — Partner Affected by Betrayal" : intake.form_type === "Betrayal trauma" ? "betrayal trauma therapy intake form" : "therapy intake form";
+    const formLabel = intake.form_type === "Impact statement" ? "Impact Statement" : intake.form_type === "Partner initial intake" ? "Healing Betrayal Trauma - Partner Intake Form" : intake.form_type === "Partner betrayal trauma" ? "Relationship Betrayal – Partner Assessment & Reflection Form" : intake.form_type === "Partner relationship after disclosure" ? "Relationship repair after full disclosure" : intake.form_type === "Relationship repair after disclosure" ? "Relationship repair after full disclosure for the betrayed partner" : intake.form_type === "Betrayal trauma" ? "betrayal trauma therapy intake form" : "therapy intake form";
     const text = `Hi ${firstName}, here is your private ${formLabel} to complete: ${url}`;
     document.querySelector("#whatsapp-intake-link").href = `https://wa.me/?text=${encodeURIComponent(text)}`;
     const statusLabel = intake.form_type === "Partner initial intake"
@@ -696,9 +696,9 @@
       : intake.form_type === "Partner betrayal trauma"
         ? "Relationship Betrayal – Partner Assessment & Reflection Form"
         : intake.form_type === "Relationship repair after disclosure"
-          ? "After Disclosure — Partner Affected by Betrayal"
+          ? "Relationship repair after full disclosure for the betrayed partner"
           : intake.form_type === "Partner relationship after disclosure"
-            ? "After Disclosure — Partner Reflecting on Their Choices"
+            ? "Relationship repair after full disclosure"
               : `${intake.form_type}${intake.form_type === "Impact statement" ? "" : " intake"}`;
     controls.intakeStatus.textContent = `${statusLabel} · ${intake.status}`;
     if (intake.status === "Completed") {
@@ -713,7 +713,7 @@
     intakeManagerType = requestedType;
     const specialities = Array.isArray(client.specialities) ? client.specialities : [];
     controls.intakeFormType.value = requestedType || (specialities.includes("Betrayal trauma") ? "Betrayal trauma" : "Individual");
-    const documentLabel = requestedType === "Impact statement" ? "Impact Statement" : requestedType === "Partner initial intake" ? "Healing Betrayal Trauma - Partner Intake Form" : requestedType === "Partner betrayal trauma" ? "Relationship Betrayal – Partner Assessment & Reflection Form" : requestedType === "Partner relationship after disclosure" ? "After Disclosure — Partner Reflecting on Their Choices" : requestedType === "Relationship repair after disclosure" ? "After Disclosure — Partner Affected by Betrayal" : requestedType === "Betrayal trauma" ? "Betrayal trauma intake" : requestedType === "Individual" ? "General intake" : "Intake form";
+    const documentLabel = requestedType === "Impact statement" ? "Impact Statement" : requestedType === "Partner initial intake" ? "Healing Betrayal Trauma - Partner Intake Form" : requestedType === "Partner betrayal trauma" ? "Relationship Betrayal – Partner Assessment & Reflection Form" : requestedType === "Partner relationship after disclosure" ? "Relationship repair after full disclosure" : requestedType === "Relationship repair after disclosure" ? "Relationship repair after full disclosure for the betrayed partner" : requestedType === "Betrayal trauma" ? "Betrayal trauma intake" : requestedType === "Individual" ? "General intake" : "Intake form";
     controls.intakeDialogTitle.textContent = `${documentLabel} · ${clientNames(client)}`; showIntake(null);
     controls.intakeFormTypeField.hidden = requestedType === "Impact statement";
     controls.intakeDialog.showModal();
