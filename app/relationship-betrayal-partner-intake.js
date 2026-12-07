@@ -6,8 +6,9 @@
   const token = new URLSearchParams(location.search).get("token") || "";
   const config = window.BOOKING_CONFIG || {};
 
-  function addChoices(target, name, choices) {
-    const container = document.querySelector(target);
+  function addChoices(container) {
+    const name = container.dataset.answerName;
+    const choices = JSON.parse(container.dataset.answerOptions);
     choices.forEach((wording) => {
       const label = document.createElement("label");
       label.className = "agreement-choice";
@@ -16,8 +17,7 @@
       label.append(input, document.createTextNode(wording)); container.append(label);
     });
   }
-  addChoices("#current-feelings", "partner_initial_feelings", ["Guilt", "Shame", "Regret", "Remorse", "Anxiety", "Low mood", "Anger", "Fear of losing the relationship", "Grief", "Feeling overwhelmed", "Feeling numb or disconnected", "Sleep difficulties", "Appetite changes", "Difficulty concentrating", "Other"]);
-  addChoices("#therapy-areas", "partner_initial_goals", ["Understanding what happened", "Managing guilt or shame", "Understanding patterns in myself", "Becoming more open and honest", "Managing difficult conversations and emotions", "Understanding the impact on my partner", "Rebuilding trust / repairing the relationship", "Understanding whether I want to remain in the relationship", "Changing sexual or pornography-related behaviours", "Preventing similar behaviour in the future", "Working on myself regardless of whether the relationship continues", "Other"]);
+  form.querySelectorAll("[data-answer-name][data-answer-options]").forEach(addChoices);
   form.elements.signedDate.value = new Date().toISOString().slice(0, 10);
 
   async function call(action, extra) {

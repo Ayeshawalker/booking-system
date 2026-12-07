@@ -52,6 +52,11 @@
     intakeResponsePanel: document.querySelector("#intake-response-panel"),
     intakeAnswers: document.querySelector("#intake-answers"),
     intakeSignedBy: document.querySelector("#intake-signed-by"),
+    intakeFullFormButton: document.querySelector("#intake-full-form-button"),
+    intakeAnswerSummary: document.querySelector("#intake-answer-summary"),
+    intakeFullFormView: document.querySelector("#intake-full-form-view"),
+    intakeFullFormContent: document.querySelector("#intake-full-form-content"),
+    intakeFullFormBackButton: document.querySelector("#intake-full-form-back"),
     intakeFormType: document.querySelector("#intake-form-type"),
     intakeFormTypeField: document.querySelector("#intake-form-type-field"),
   };
@@ -661,22 +666,123 @@
     partner_after_disclosure_date: "Date",
   };
 
-  function renderIntakeAnswers(answers) {
+  const partnerInitialIntakeLabels = {
+    preferred_name: "Preferred name",
+    date_of_birth: "Date of birth",
+    email: "Email",
+    phone: "Telephone",
+    safe_contact: "Is it okay to contact you by WhatsApp, telephone or email?",
+    emergency_contact: "Emergency contact: name, relationship and telephone (optional)",
+    what_happened: "Please tell me briefly, in your own words, what has brought you to therapy at this time.",
+    betrayal_nature: "Which experiences or behaviours are relevant to the current situation? Select any that apply.",
+    betrayal_nature_other: "If you selected “Other”, please briefly describe it.",
+    discovery_timing: "Approximately how long ago did your partner become aware of it?",
+    partner_initial_duration: "Approximately how long did the affair or behaviour continue?",
+    partner_initial_over: "Is the affair, relationship or behaviour now over?",
+    current_contact: "Are you currently in contact with the other person, if there was one?",
+    partner_initial_contact_details: "If there is continuing contact, please briefly explain the circumstances.",
+    partner_initial_main_facts: "Does your partner know the main facts about what has happened?",
+    living_arrangements: "What is the present situation between you and your partner? For example: together, living separately, separated, or unsure.",
+    children: "Are there children or dependants affected by the current situation? If so, please give brief details.",
+    partner_initial_feelings: "Which of the following are you experiencing at present? Select any that apply.",
+    emotional_impact: "Is there anything about how you are coping emotionally or physically that you would particularly like me to know before we meet?",
+    previous_therapy: "Have you previously had counselling, therapy or other psychological support? If yes, please give brief details.",
+    partner_initial_current_support: "Are you currently receiving any other counselling, couples therapy or specialist support?",
+    health_information: "Is there any physical or mental-health information, medication, neurodivergence, accessibility or communication need that would be helpful for me to know?",
+    risk_thoughts: "Have you recently had thoughts of harming yourself, ending your life or harming someone else?",
+    risk_details: "If yes or unsure, please share anything I need to know to respond safely.",
+    therapy_hopes: "What would you most like help with in therapy at this stage?",
+    partner_initial_goals: "You may also select any areas that feel relevant at present.",
+  };
+
+  function renderIntakeAnswers(answers, formType) {
     controls.intakeAnswers.replaceChildren();
+    const labels = formType === "Partner initial intake"
+      ? { ...intakeLabels, ...partnerInitialIntakeLabels }
+      : intakeLabels;
     Object.entries(answers || {}).forEach(([key, value]) => {
       if (value === "" || (Array.isArray(value) && !value.length)) return;
       const item = document.createElement("div");
       item.className = "intake-answer-item";
       const heading = document.createElement("h4");
-      heading.textContent = intakeLabels[key] || key.replaceAll("_", " ");
+      heading.textContent = labels[key] || key.replaceAll("_", " ");
       const copy = document.createElement("p");
       copy.textContent = Array.isArray(value) ? value.join(", ") : String(value);
       item.append(heading, copy); controls.intakeAnswers.append(item);
     });
   }
 
+  function addReadOnlyChoiceGroups(container) {
+    container.querySelectorAll("[data-answer-name][data-answer-options]").forEach((group) => {
+      const choices = JSON.parse(group.dataset.answerOptions);
+      for (const wording of choices) {
+        const label = document.createElement("label");
+        label.className = "agreement-choice";
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.name = group.dataset.answerName;
+        input.value = wording;
+        label.append(input, document.createTextNode(wording));
+        group.append(label);
+      }
+    });
+  }
+
+  async function renderPartnerInitialFullForm(intake) {
+    if (intake.form_version !== "2026-09-16") {
+      throw new Error(`No exact form template is available for saved version ${intake.form_version || "unknown"}.`);
+    }
+    const publicBaseUrl = window.BOOKING_CONFIG?.publicClientBaseUrl || location.href;
+    const response = await fetch(new URL("relationship-betrayal-partner-intake.html", publicBaseUrl), { cache: "no-cache" });
+    if (!response.ok) throw new Error("The original intake form template could not be loaded.");
+    const sourceDocument = new DOMParser().parseFromString(await response.text(), "text/html");
+    const source = sourceDocument.querySelector("#partner-intake-source");
+    if (!source) throw new Error("The original intake form template is missing its questions.");
+
+    const fullForm = source.cloneNode(true);
+    fullForm.classList.add("intake-full-form-readonly");
+    addReadOnlyChoiceGroups(fullForm);
+    const answers = intake.answers || {};
+    const signedAt = intake.signed_at ? new Date(intake.signed_at) : null;
+    const signedDate = signedAt && !Number.isNaN(signedAt.getTime())
+      ? `${signedAt.getFullYear()}-${String(signedAt.getMonth() + 1).padStart(2, "0")}-${String(signedAt.getDate()).padStart(2, "0")}`
+      : "";
+
+    fullForm.querySelectorAll("input, textarea, select").forEach((control) => {
+      let value = answers[control.name];
+      if (control.name === "signerName") value = intake.signer_name || "";
+      if (control.name === "signedDate") value = signedDate;
+      if (["confirmAccurate", "confirmAssessment", "confirmNotEmergency"].includes(control.name)) {
+        value = intake.status === "Completed";
+      }
+      const selectedValues = new Set((Array.isArray(value) ? value : value == null ? [] : [value]).map(String));
+      if (control.type === "checkbox" || control.type === "radio") {
+        control.checked = control.type === "checkbox" && ["confirmAccurate", "confirmAssessment", "confirmNotEmergency"].includes(control.name)
+          ? Boolean(value)
+          : selectedValues.has(control.value);
+        control.disabled = true;
+      } else {
+        control.value = Array.isArray(value) ? value.join(", ") : String(value ?? "");
+        if (control.type === "date" || control.tagName === "SELECT") control.disabled = true;
+        else control.readOnly = true;
+      }
+    });
+
+    const title = document.createElement("h4");
+    title.textContent = "Healing Betrayal Trauma - Partner Intake Form";
+    controls.intakeFullFormContent.replaceChildren(title, fullForm);
+  }
+
+  function resetFullIntakeView(intake) {
+    controls.intakeAnswerSummary.hidden = false;
+    controls.intakeFullFormView.hidden = true;
+    controls.intakeFullFormContent.replaceChildren();
+    controls.intakeFullFormButton.hidden = !(intake?.status === "Completed" && intake.form_type === "Partner initial intake");
+  }
+
   function showIntake(intake) {
     currentIntake = intake || null;
+    resetFullIntakeView(currentIntake);
     const exists = Boolean(intake);
     controls.intakeLinkPanel.hidden = !exists;
     controls.createIntakeButton.hidden = exists;
@@ -704,7 +810,7 @@
     if (intake.status === "Completed") {
       const signedDate = intake.signed_at ? new Intl.DateTimeFormat("en-GB", { dateStyle: "long" }).format(new Date(intake.signed_at)) : "date unavailable";
       controls.intakeSignedBy.textContent = `Electronically signed by ${intake.signer_name || "client"} on ${signedDate}.`;
-      renderIntakeAnswers(intake.answers);
+      renderIntakeAnswers(intake.answers, intake.form_type);
     }
   }
 
@@ -1198,6 +1304,28 @@
   });
   document.querySelector("#close-intake-dialog").addEventListener("click", () => controls.intakeDialog.close());
   controls.intakeDialog.addEventListener("click", (event) => { if (event.target === controls.intakeDialog) controls.intakeDialog.close(); });
+  controls.intakeFullFormButton.addEventListener("click", async () => {
+    const intake = currentIntake;
+    if (!intake || intake.status !== "Completed" || intake.form_type !== "Partner initial intake") return;
+    controls.intakeFullFormButton.disabled = true;
+    controls.intakeMessage.textContent = "";
+    try {
+      await renderPartnerInitialFullForm(intake);
+      controls.intakeAnswerSummary.hidden = true;
+      controls.intakeFullFormView.hidden = false;
+      controls.intakeFullFormButton.hidden = true;
+    } catch (error) {
+      controls.intakeMessage.textContent = `The complete form view could not be loaded. ${error.message}`;
+    } finally {
+      controls.intakeFullFormButton.disabled = false;
+    }
+  });
+  controls.intakeFullFormBackButton.addEventListener("click", () => {
+    controls.intakeAnswerSummary.hidden = false;
+    controls.intakeFullFormView.hidden = true;
+    controls.intakeFullFormButton.hidden = false;
+    controls.intakeMessage.textContent = "";
+  });
   controls.createIntakeButton.addEventListener("click", createIntakeLink);
   controls.cancelIntakeButton.addEventListener("click", cancelIntakeLink);
   document.querySelector("#copy-intake-link").addEventListener("click", async () => {

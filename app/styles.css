@@ -3835,6 +3835,12 @@ dd {
 .intake-answer-item { padding: 14px 0; border-top: 1px solid #edc6b2; }
 .intake-answer-item h4 { margin: 0 0 6px; color: #bd1765; }
 .intake-answer-item p { margin: 0; white-space: pre-wrap; }
+.intake-full-form-view { margin-top: 16px; }
+.intake-full-form-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.intake-full-form-actions p { margin: 0; }
+.intake-full-form-readonly input:disabled,
+.intake-full-form-readonly textarea:disabled { opacity: 1; color: #4d3740; background: #fff; }
+.intake-full-form-readonly .agreement-choice input:disabled { opacity: 1; accent-color: #bd1765; }
 .contract-current-status { padding: 16px 18px; border-left: 6px solid #e91e83; border-radius: 12px; background: #fff7ec; color: #855408; font-weight: 800; }
 .contract-link-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .contract-link-actions a, .contract-link-actions button { text-align: center; }
