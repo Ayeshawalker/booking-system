@@ -3841,6 +3841,9 @@ dd {
 .intake-full-form-readonly input:disabled,
 .intake-full-form-readonly textarea:disabled { opacity: 1; color: #4d3740; background: #fff; }
 .intake-full-form-readonly .agreement-choice input:disabled { opacity: 1; accent-color: #bd1765; }
+.intake-other-completed-forms { margin: 16px 0; padding: 16px; border: 1px solid #efd9be; border-radius: 14px; background: #fffaf3; }
+.intake-other-completed-forms p { margin: 0 0 12px; }
+.intake-other-completed-forms button { margin-top: 12px; }
 .contract-current-status { padding: 16px 18px; border-left: 6px solid #e91e83; border-radius: 12px; background: #fff7ec; color: #855408; font-weight: 800; }
 .contract-link-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .contract-link-actions a, .contract-link-actions button { text-align: center; }

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Ayesha Jane Clients</title>
-    <link rel="stylesheet" href="styles.css?v=20261207-full-intake-response-view" />
+    <link rel="stylesheet" href="styles.css?v=20261207-intake-history-picker" />
   </head>
   <body>
     <header class="site-header">
@@ -469,6 +469,11 @@
         <p>This private electronic form records the client’s answers and signature securely. Only send the link to the named client.</p>
         <label id="intake-form-type-field">Choose intake form<select id="intake-form-type"><option value="Individual">General individual intake</option><option value="Betrayal trauma">Betrayal trauma intake</option><option value="Relationship repair after disclosure">Relationship repair after full disclosure for the betrayed partner</option><option value="Partner relationship after disclosure">Relationship repair after full disclosure</option><option value="Partner initial intake">Healing Betrayal Trauma - Partner Intake Form</option><option value="Partner betrayal trauma">Relationship Betrayal – Partner Assessment &amp; Reflection Form</option><option value="Impact statement">Impact Statement</option></select></label>
         <div id="intake-current-status" class="contract-current-status"></div>
+        <section id="intake-other-completed-forms" class="intake-other-completed-forms" hidden>
+          <p id="intake-other-completed-forms-note"></p>
+          <label>Other completed forms for this client<select id="intake-other-completed-forms-select"><option value="">Choose a saved form</option></select></label>
+          <button id="open-saved-intake" class="secondary-button" type="button" disabled>View selected saved form</button>
+        </section>
         <div id="intake-link-panel" hidden>
           <label>Private form link<input id="intake-signing-link" readonly /></label>
           <div class="contract-link-actions">
@@ -504,6 +509,6 @@
     <script src="config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="admin-auth.js?v=20261026-reminder-notifications"></script>
-    <script src="clients.js?v=20261207-full-intake-response-view"></script>
+    <script src="clients.js?v=20261207-intake-history-picker"></script>
   </body>
 </html>

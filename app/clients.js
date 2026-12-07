@@ -44,6 +44,10 @@
     intakeDialog: document.querySelector("#intake-dialog"),
     intakeDialogTitle: document.querySelector("#intake-dialog-title"),
     intakeStatus: document.querySelector("#intake-current-status"),
+    intakeOtherCompletedForms: document.querySelector("#intake-other-completed-forms"),
+    intakeOtherCompletedFormsNote: document.querySelector("#intake-other-completed-forms-note"),
+    intakeOtherCompletedFormsSelect: document.querySelector("#intake-other-completed-forms-select"),
+    openSavedIntakeButton: document.querySelector("#open-saved-intake"),
     intakeLinkPanel: document.querySelector("#intake-link-panel"),
     intakeSigningLink: document.querySelector("#intake-signing-link"),
     intakeMessage: document.querySelector("#intake-dialog-message"),
@@ -112,6 +116,7 @@
   let intakeClient = null;
   let currentIntake = null;
   let intakeManagerType = null;
+  let existingIntakeReferences = [];
 
   function clientNames(client) {
     const first = [client.first_name, client.surname].filter(Boolean).join(" ");
@@ -524,6 +529,19 @@
     return url.href;
   }
 
+  function intakeFormDisplayName(formType) {
+    const labels = {
+      "Partner initial intake": "Healing Betrayal Trauma - Partner Intake Form",
+      "Partner betrayal trauma": "Relationship Betrayal – Partner Assessment & Reflection Form",
+      "Partner relationship after disclosure": "Relationship repair after full disclosure",
+      "Relationship repair after disclosure": "Relationship repair after full disclosure for the betrayed partner",
+      "Impact statement": "Impact Statement",
+      "Betrayal trauma": "Betrayal trauma intake",
+      Individual: "General individual intake",
+    };
+    return labels[formType] || `${formType} intake`;
+  }
+
   const intakeLabels = {
     preferred_name: "What name would you prefer me to use?", pronouns: "What pronouns do you use?",
     date_of_birth: "What is your date of birth?", address: "What is your address?",
@@ -789,7 +807,7 @@
     controls.intakeFormTypeField.hidden = exists;
     controls.cancelIntakeButton.hidden = !exists || intake.status === "Completed";
     controls.intakeResponsePanel.hidden = !exists || intake.status !== "Completed";
-    if (!exists) { controls.intakeStatus.textContent = "No active intake link has been created yet."; return; }
+    if (!exists) { controls.intakeStatus.textContent = "No active intake link of this form type has been created yet."; return; }
     const url = intakeSigningUrl(intake.access_token, intake.form_type);
     controls.intakeSigningLink.value = url;
     document.querySelector("#open-intake-link").href = url;
@@ -816,6 +834,10 @@
 
   async function openIntakeManager(client, requestedType = null) {
     intakeClient = client; controls.intakeMessage.textContent = "";
+    existingIntakeReferences = [];
+    controls.intakeOtherCompletedForms.hidden = true;
+    controls.intakeOtherCompletedFormsSelect.replaceChildren(new Option("Choose a saved form", ""));
+    controls.openSavedIntakeButton.disabled = true;
     intakeManagerType = requestedType;
     const specialities = Array.isArray(client.specialities) ? client.specialities : [];
     controls.intakeFormType.value = requestedType || (specialities.includes("Betrayal trauma") ? "Betrayal trauma" : "Individual");
@@ -837,6 +859,38 @@
       return;
     }
     showIntake(data);
+    if (!data && requestedType) {
+      const { data: savedRows, error: savedError } = await supabaseClient
+        .from("client_intake_forms")
+        .select("id,form_type,form_version,status,signed_at,created_at")
+        .eq("client_id", client.id)
+        .eq("status", "Completed")
+        .neq("form_type", requestedType)
+        .order("created_at", { ascending: false })
+        .limit(25);
+      if (savedError) {
+        controls.intakeMessage.textContent = "Other completed forms could not be listed.";
+        return;
+      }
+      existingIntakeReferences = savedRows || [];
+      if (existingIntakeReferences.length) {
+        controls.intakeOtherCompletedFormsNote.textContent =
+          `No completed form of the selected type was found. There ${existingIntakeReferences.length === 1 ? "is" : "are"} other completed form${existingIntakeReferences.length === 1 ? "" : "s"} saved for ${clientNames(client)}.`;
+        for (const savedIntake of existingIntakeReferences) {
+          const option = document.createElement("option");
+          option.value = savedIntake.id;
+          const date = savedIntake.signed_at || savedIntake.created_at;
+          const dateLabel = date
+            ? new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(new Date(date))
+            : "date unavailable";
+          option.textContent = `${intakeFormDisplayName(savedIntake.form_type)} · completed ${dateLabel}`;
+          controls.intakeOtherCompletedFormsSelect.append(option);
+        }
+        controls.intakeOtherCompletedForms.hidden = false;
+      } else {
+        controls.intakeStatus.textContent = "No active link or completed intake was found on this client record. If you saw answers previously, they may be saved under a different client record.";
+      }
+    }
   }
 
   async function createIntakeLink() {
@@ -1304,6 +1358,36 @@
   });
   document.querySelector("#close-intake-dialog").addEventListener("click", () => controls.intakeDialog.close());
   controls.intakeDialog.addEventListener("click", (event) => { if (event.target === controls.intakeDialog) controls.intakeDialog.close(); });
+  controls.intakeOtherCompletedFormsSelect.addEventListener("change", () => {
+    controls.openSavedIntakeButton.disabled = !controls.intakeOtherCompletedFormsSelect.value;
+  });
+  controls.openSavedIntakeButton.addEventListener("click", async () => {
+    const savedId = controls.intakeOtherCompletedFormsSelect.value;
+    if (!savedId || !intakeClient) return;
+    controls.openSavedIntakeButton.disabled = true;
+    controls.intakeMessage.textContent = "Loading the saved form…";
+    try {
+      const { data, error } = await supabaseClient
+        .from("client_intake_forms")
+        .select("id,form_type,form_version,access_token,status,answers,signer_name,signed_at,created_at")
+        .eq("id", savedId)
+        .eq("client_id", intakeClient.id)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        controls.intakeMessage.textContent = "That saved form could not be found on this client record.";
+        return;
+      }
+      intakeManagerType = data.form_type;
+      controls.intakeFormType.value = data.form_type;
+      controls.intakeOtherCompletedForms.hidden = true;
+      showIntake(data);
+    } catch (error) {
+      controls.intakeMessage.textContent = `The saved form could not be loaded. ${error.message}`;
+    } finally {
+      controls.openSavedIntakeButton.disabled = false;
+    }
+  });
   controls.intakeFullFormButton.addEventListener("click", async () => {
     const intake = currentIntake;
     if (!intake || intake.status !== "Completed" || intake.form_type !== "Partner initial intake") return;
