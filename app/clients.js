@@ -746,19 +746,16 @@
     });
   }
 
-  async function renderPartnerInitialFullForm(intake) {
-    if (intake.form_version !== "2026-09-16") {
-      throw new Error(`No exact form template is available for saved version ${intake.form_version || "unknown"}.`);
-    }
-    const publicBaseUrl = window.BOOKING_CONFIG?.publicClientBaseUrl || location.href;
-    const response = await fetch(new URL("relationship-betrayal-partner-intake.html", publicBaseUrl), { cache: "no-cache" });
-    if (!response.ok) throw new Error("The original intake form template could not be loaded.");
-    const sourceDocument = new DOMParser().parseFromString(await response.text(), "text/html");
-    const source = sourceDocument.querySelector("#partner-intake-source");
-    if (!source) throw new Error("The original intake form template is missing its questions.");
-
-    const fullForm = source.cloneNode(true);
+  function populateReadOnlyIntakeForm(fullForm, intake) {
+    fullForm.hidden = false;
+    fullForm.removeAttribute("id");
     fullForm.classList.add("intake-full-form-readonly");
+    fullForm.querySelectorAll("button, input[type='submit'], input[type='button']").forEach((control) => {
+      control.disabled = true;
+    });
+    if (fullForm.tagName === "FORM") {
+      fullForm.addEventListener("submit", (event) => event.preventDefault());
+    }
     addReadOnlyChoiceGroups(fullForm);
     const answers = intake.answers || {};
     const signedAt = intake.signed_at ? new Date(intake.signed_at) : null;
@@ -785,17 +782,57 @@
         else control.readOnly = true;
       }
     });
+  }
+
+  async function renderReadOnlyIntakeTemplate(intake, fileName, selector, titleText) {
+    const publicBaseUrl = window.BOOKING_CONFIG?.publicClientBaseUrl || location.href;
+    const response = await fetch(new URL(fileName, publicBaseUrl), { cache: "no-cache" });
+    if (!response.ok) throw new Error("The original intake form template could not be loaded.");
+    const sourceDocument = new DOMParser().parseFromString(await response.text(), "text/html");
+    const source = sourceDocument.querySelector(selector);
+    if (!source) throw new Error("The original intake form template is missing its questions.");
+
+    const fullForm = source.cloneNode(true);
+    populateReadOnlyIntakeForm(fullForm, intake);
 
     const title = document.createElement("h4");
-    title.textContent = "Healing Betrayal Trauma - Partner Intake Form";
+    title.textContent = titleText;
     controls.intakeFullFormContent.replaceChildren(title, fullForm);
+  }
+
+  async function renderPartnerInitialFullForm(intake) {
+    if (intake.form_version !== "2026-09-16") {
+      throw new Error(`No exact form template is available for saved version ${intake.form_version || "unknown"}.`);
+    }
+    await renderReadOnlyIntakeTemplate(
+      intake,
+      "relationship-betrayal-partner-intake.html",
+      "#partner-intake-source",
+      "Healing Betrayal Trauma - Partner Intake Form",
+    );
+  }
+
+  async function renderPartnerAfterDisclosureFullForm(intake) {
+    if (intake.form_version !== "2026-12-07") {
+      throw new Error(`No exact form template is available for saved version ${intake.form_version || "unknown"}.`);
+    }
+    await renderReadOnlyIntakeTemplate(
+      intake,
+      "partner-after-disclosure-intake.html",
+      "#partner-after-disclosure-form",
+      "Relationship repair after full disclosure",
+    );
   }
 
   function resetFullIntakeView(intake) {
     controls.intakeAnswerSummary.hidden = false;
     controls.intakeFullFormView.hidden = true;
     controls.intakeFullFormContent.replaceChildren();
-    controls.intakeFullFormButton.hidden = !(intake?.status === "Completed" && intake.form_type === "Partner initial intake");
+    controls.intakeFullFormButton.hidden = !(
+      intake?.status === "Completed" &&
+      ((intake.form_type === "Partner initial intake" && intake.form_version === "2026-09-16") ||
+        (intake.form_type === "Partner relationship after disclosure" && intake.form_version === "2026-12-07"))
+    );
   }
 
   function showIntake(intake) {
@@ -859,7 +896,7 @@
       return;
     }
     showIntake(data);
-    if (!data && requestedType) {
+    if (requestedType && data?.status !== "Completed") {
       const { data: savedRows, error: savedError } = await supabaseClient
         .from("client_intake_forms")
         .select("id,form_type,form_version,status,signed_at,created_at")
@@ -1390,11 +1427,17 @@
   });
   controls.intakeFullFormButton.addEventListener("click", async () => {
     const intake = currentIntake;
-    if (!intake || intake.status !== "Completed" || intake.form_type !== "Partner initial intake") return;
+    if (!intake || intake.status !== "Completed") return;
     controls.intakeFullFormButton.disabled = true;
     controls.intakeMessage.textContent = "";
     try {
-      await renderPartnerInitialFullForm(intake);
+      if (intake.form_type === "Partner initial intake") {
+        await renderPartnerInitialFullForm(intake);
+      } else if (intake.form_type === "Partner relationship after disclosure") {
+        await renderPartnerAfterDisclosureFullForm(intake);
+      } else {
+        return;
+      }
       controls.intakeAnswerSummary.hidden = true;
       controls.intakeFullFormView.hidden = false;
       controls.intakeFullFormButton.hidden = true;
