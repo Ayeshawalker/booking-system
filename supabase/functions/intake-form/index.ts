@@ -49,7 +49,7 @@ function cleanAnswers(input: unknown) {
   if (!input || typeof input !== "object" || Array.isArray(input)) return {};
   const output: Record<string, string | string[]> = {};
   for (const [key, value] of Object.entries(input as Record<string, unknown>)) {
-    if (!allowedFields.has(key) && !/^partner_q_\d{3}$/.test(key) && !/^partner_initial_[a-z_]+$/.test(key) && key !== "no_secrets_policy") continue;
+    if (!allowedFields.has(key) && !/^partner_q_\d{3}$/.test(key) && !/^partner_initial_[a-z_]+$/.test(key) && !/^partner_after_disclosure_[a-z_]+$/.test(key) && key !== "no_secrets_policy") continue;
     output[key] = Array.isArray(value)
       ? value.slice(0, key === "impact_reflections" ? 50 : 30).map((item) => clean(item, key === "impact_reflections" ? 6000 : 300)).filter(Boolean)
       : clean(value, 6000);
@@ -106,6 +106,8 @@ Deno.serve(async (request) => {
       if (!Object.keys(answers).some((key) => key.startsWith("partner_q_"))) return json({ error: "Please complete at least one question before submitting." }, 400);
     } else if (intake.form_type === "Partner initial intake") {
       if (!answers.what_happened && !answers.therapy_hopes) return json({ error: "Please briefly tell me what brings you to therapy or what you hope for." }, 400);
+    } else if (intake.form_type === "Partner relationship after disclosure") {
+      if (!answers.partner_after_disclosure_what_brought && !answers.therapy_hopes) return json({ error: "Please briefly tell me what brings you to therapy or what you hope for." }, 400);
     } else if (!answers.what_happened && !answers.therapy_hopes) return json({ error: "Please briefly tell me what brings you to therapy or what you hope for." }, 400);
     const now = new Date().toISOString();
     const { error: saveError } = await db.from("client_intake_forms").update({

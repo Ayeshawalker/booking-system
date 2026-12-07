@@ -15,7 +15,7 @@
     document.querySelector("#intake-public-title").textContent = betrayal
       ? "Betrayal trauma therapy"
       : relationshipRepair
-        ? "Relationship work after full disclosure"
+        ? "Relationship Work After Disclosure — Partner Affected by Betrayal"
         : "Individual therapy";
     document.querySelectorAll(".betrayal-intake-only").forEach((section) => {
       section.hidden = !betrayal;

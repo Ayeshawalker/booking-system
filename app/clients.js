@@ -305,7 +305,8 @@
       ["", "Forms ▾"],
       ["Individual", "General intake"],
       ["Betrayal trauma", "Betrayal trauma intake"],
-      ["Relationship repair after disclosure", "Relationship repair after full disclosure"],
+      ["Relationship repair after disclosure", "After Disclosure — Partner Affected by Betrayal"],
+      ["Partner relationship after disclosure", "After Disclosure — Partner Reflecting on Their Choices"],
       ["Partner initial intake", "Healing Betrayal Trauma - Partner Intake Form"],
       ["Partner betrayal trauma", "Relationship Betrayal – Partner Assessment & Reflection Form"],
       ["Impact statement", "Impact Statement"],
@@ -510,7 +511,9 @@
         ? "partner-intake.html"
         : formType === "Partner initial intake"
           ? "relationship-betrayal-partner-intake.html"
-          : "sign-intake.html";
+          : formType === "Partner relationship after disclosure"
+            ? "partner-after-disclosure-intake.html"
+            : "sign-intake.html";
     const url = new URL(page, baseUrl);
     url.searchParams.set("token", token);
     return url.href;
@@ -602,6 +605,60 @@
     relationship_trust_needs: "What would you need to see or experience for trust or a sense of safety to begin to grow?",
     relationship_repair_boundaries: "Are there boundaries or changes that feel important to you right now?",
     relationship_repair_concerns: "What concerns, if any, do you have about working on the relationship together?",
+    partner_after_disclosure_behaviours: "Which behaviours did you engage in that are relevant to the relationship?",
+    partner_after_disclosure_behaviour_additional_context: "Additional context about the behaviours",
+    partner_after_disclosure_what_brought: "In a few sentences, what has led you to seek support at this time?",
+    partner_after_disclosure_behaviour_status: "For each selected behaviour, has it ended, is it still occurring, or are you unsure?",
+    partner_after_disclosure_disclosure_method: "How did your partner first become aware of what happened?",
+    partner_after_disclosure_disclosure_timing: "About when did your partner first learn about it? Was information shared at one time, in stages, or through later discoveries?",
+    partner_after_disclosure_partner_knowledge: "What do you understand your partner knows now? Is any relevant information still unclear or has it not yet been shared?",
+    partner_after_disclosure_individual_session: "Would an individual session to plan or support sharing information with your partner be helpful?",
+    partner_after_disclosure_session_help: "What might help you feel prepared for an individual session or disclosure?",
+    partner_after_disclosure_relationship_begin: "How did the relationship or behaviour begin?",
+    partner_after_disclosure_boundary_awareness: "When did you recognise that you were crossing a boundary in your primary relationship?",
+    partner_after_disclosure_self_talk: "What were you thinking or telling yourself that allowed it to continue?",
+    partner_after_disclosure_behaviour_function: "What did the behaviour provide for you at the time?",
+    partner_after_disclosure_current_understanding: "Looking back, what do you understand differently about the choices you made?",
+    partner_after_disclosure_contact: "Are you currently in contact with the other person?",
+    partner_after_disclosure_contact_context: "If there is contact, what are the circumstances?",
+    partner_after_disclosure_relationship_context: "What is the present situation between you and your partner?",
+    partner_after_disclosure_living_arrangements: "What are your current living arrangements?",
+    partner_after_disclosure_children: "Are children or dependants affected by the situation?",
+    partner_after_disclosure_legal_processes: "Are there legal, separation or divorce processes underway?",
+    partner_after_disclosure_boundaries: "What boundaries or agreements have you made since disclosure?",
+    partner_after_disclosure_partner_changes: "What changes have you noticed in your partner since they learned what happened?",
+    partner_after_disclosure_partner_impact: "How do you think this has affected your partner emotionally, physically and in their day-to-day life?",
+    partner_after_disclosure_partner_trust_safety: "How do you think it has affected your partner’s sense of safety, trust or confidence in the relationship?",
+    partner_after_disclosure_partner_intimacy: "Has it affected closeness, affection or your sexual relationship?",
+    partner_after_disclosure_emotions: "Which feelings have you experienced since disclosure?",
+    partner_after_disclosure_own_impact: "How has the situation affected you emotionally, physically, at work or in other relationships?",
+    partner_after_disclosure_partner_questions_response: "When your partner is distressed or asks questions about what happened, what do you notice in yourself, and how do you tend to respond?",
+    partner_after_disclosure_responsibility: "What responsibility do you believe you have for what happened and its impact?",
+    partner_after_disclosure_responsibility_difficulty: "Are there parts you find difficult to understand or take responsibility for?",
+    partner_after_disclosure_wish_changed: "What do you wish you had done differently?",
+    partner_after_disclosure_repair_actions: "What actions are you taking to rebuild trust or support repair? What is difficult to sustain?",
+    partner_after_disclosure_accountability: "What might taking responsibility look like without defining yourself entirely by what you have done?",
+    partner_after_disclosure_patterns: "Which patterns feel relevant?",
+    partner_after_disclosure_coping: "When stress or difficult feelings arise now, what responses help you avoid returning to old patterns?",
+    partner_after_disclosure_control: "Have there been times when sexual, pornography-related or online behaviour was more frequent than intended, difficult to stop, hidden, or continued despite concerns about its impact?",
+    partner_after_disclosure_triggers: "What situations or feelings have tended to come before these patterns? How do you tend to feel afterwards?",
+    partner_after_disclosure_prevention: "What situations might make you vulnerable to repeating harmful choices? What support or changes could help prevent that?",
+    partner_after_disclosure_previous_patterns: "Have there been previous episodes of infidelity, secret relationships, pornography-related secrecy or significant deception?",
+    partner_after_disclosure_previous_similarities: "Do you notice similarities with what has happened now, or occasions when you intended to stop a behaviour but later repeated it?",
+    partner_after_disclosure_closeness_rejection: "When someone important feels distant, I worry about rejection or losing the relationship.",
+    partner_after_disclosure_closeness_reassurance: "I look for reassurance that the relationship is secure.",
+    partner_after_disclosure_closeness_withdrawal: "When I feel hurt or overwhelmed, I tend to pull back or manage things on my own.",
+    partner_after_disclosure_closeness_vulnerability: "Depending on others or being emotionally vulnerable can feel uncomfortable.",
+    partner_after_disclosure_closeness_hiding: "I sometimes hide what I am thinking or feeling because I fear another person’s reaction.",
+    partner_after_disclosure_closeness_push_pull: "I sometimes want closeness and, at other times, feel a strong need for distance.",
+    partner_after_disclosure_relationship_uncertainty: "When relationships feel difficult or uncertain, what do you notice in your thoughts, feelings or actions?",
+    partner_after_disclosure_honesty_support: "What helps you be open, emotionally present and honest?",
+    partner_after_disclosure_childhood_environment: "How would you describe your childhood environment?",
+    partner_after_disclosure_family_experiences: "Were any of these experiences present in your family while you were growing up?",
+    partner_after_disclosure_family_context: "Are any early experiences relevant to how you manage closeness, conflict, honesty or vulnerability now?",
+    partner_after_disclosure_current_support: "Are you currently receiving support connected with the affair or related behaviours?",
+    partner_after_disclosure_goals: "What would you most like help with?",
+    partner_after_disclosure_date: "Date",
   };
 
   function renderIntakeAnswers(answers) {
@@ -631,7 +688,7 @@
     controls.intakeSigningLink.value = url;
     document.querySelector("#open-intake-link").href = url;
     const firstName = intakeClient.first_name || "there";
-    const formLabel = intake.form_type === "Impact statement" ? "Impact Statement" : intake.form_type === "Partner initial intake" ? "Healing Betrayal Trauma - Partner Intake Form" : intake.form_type === "Partner betrayal trauma" ? "Relationship Betrayal – Partner Assessment & Reflection Form" : intake.form_type === "Relationship repair after disclosure" ? "Relationship repair after full disclosure intake form" : intake.form_type === "Betrayal trauma" ? "betrayal trauma therapy intake form" : "therapy intake form";
+    const formLabel = intake.form_type === "Impact statement" ? "Impact Statement" : intake.form_type === "Partner initial intake" ? "Healing Betrayal Trauma - Partner Intake Form" : intake.form_type === "Partner betrayal trauma" ? "Relationship Betrayal – Partner Assessment & Reflection Form" : intake.form_type === "Partner relationship after disclosure" ? "After Disclosure — Partner Reflecting on Their Choices" : intake.form_type === "Relationship repair after disclosure" ? "After Disclosure — Partner Affected by Betrayal" : intake.form_type === "Betrayal trauma" ? "betrayal trauma therapy intake form" : "therapy intake form";
     const text = `Hi ${firstName}, here is your private ${formLabel} to complete: ${url}`;
     document.querySelector("#whatsapp-intake-link").href = `https://wa.me/?text=${encodeURIComponent(text)}`;
     const statusLabel = intake.form_type === "Partner initial intake"
@@ -639,8 +696,10 @@
       : intake.form_type === "Partner betrayal trauma"
         ? "Relationship Betrayal – Partner Assessment & Reflection Form"
         : intake.form_type === "Relationship repair after disclosure"
-          ? "Relationship repair after full disclosure"
-          : `${intake.form_type}${intake.form_type === "Impact statement" ? "" : " intake"}`;
+          ? "After Disclosure — Partner Affected by Betrayal"
+          : intake.form_type === "Partner relationship after disclosure"
+            ? "After Disclosure — Partner Reflecting on Their Choices"
+              : `${intake.form_type}${intake.form_type === "Impact statement" ? "" : " intake"}`;
     controls.intakeStatus.textContent = `${statusLabel} · ${intake.status}`;
     if (intake.status === "Completed") {
       const signedDate = intake.signed_at ? new Intl.DateTimeFormat("en-GB", { dateStyle: "long" }).format(new Date(intake.signed_at)) : "date unavailable";
@@ -654,7 +713,7 @@
     intakeManagerType = requestedType;
     const specialities = Array.isArray(client.specialities) ? client.specialities : [];
     controls.intakeFormType.value = requestedType || (specialities.includes("Betrayal trauma") ? "Betrayal trauma" : "Individual");
-    const documentLabel = requestedType === "Impact statement" ? "Impact Statement" : requestedType === "Partner initial intake" ? "Healing Betrayal Trauma - Partner Intake Form" : requestedType === "Partner betrayal trauma" ? "Relationship Betrayal – Partner Assessment & Reflection Form" : requestedType === "Relationship repair after disclosure" ? "Relationship repair after full disclosure" : requestedType === "Betrayal trauma" ? "Betrayal trauma intake" : requestedType === "Individual" ? "General intake" : "Intake form";
+    const documentLabel = requestedType === "Impact statement" ? "Impact Statement" : requestedType === "Partner initial intake" ? "Healing Betrayal Trauma - Partner Intake Form" : requestedType === "Partner betrayal trauma" ? "Relationship Betrayal – Partner Assessment & Reflection Form" : requestedType === "Partner relationship after disclosure" ? "After Disclosure — Partner Reflecting on Their Choices" : requestedType === "Relationship repair after disclosure" ? "After Disclosure — Partner Affected by Betrayal" : requestedType === "Betrayal trauma" ? "Betrayal trauma intake" : requestedType === "Individual" ? "General intake" : "Intake form";
     controls.intakeDialogTitle.textContent = `${documentLabel} · ${clientNames(client)}`; showIntake(null);
     controls.intakeFormTypeField.hidden = requestedType === "Impact statement";
     controls.intakeDialog.showModal();
@@ -680,7 +739,7 @@
     const formType = intakeManagerType || controls.intakeFormType.value;
     const { data, error } = await supabaseClient.from("client_intake_forms").insert({
       client_id: intakeClient.id, form_type: formType,
-      form_version: formType === "Relationship repair after disclosure" ? "2026-12-06" : "2026-09-16",
+      form_version: formType === "Partner relationship after disclosure" ? "2026-12-07" : formType === "Relationship repair after disclosure" ? "2026-12-06" : "2026-09-16",
       created_by: admin.user.id,
     }).select("id,form_type,form_version,access_token,status,answers,signer_name,signed_at,created_at").single();
     if (error) controls.intakeMessage.textContent = "The link could not be created. " + error.message;
