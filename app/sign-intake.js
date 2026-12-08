@@ -7,32 +7,13 @@
   const token = query.get("token") || "";
   const previewType = query.get("preview") || "";
   const config = window.BOOKING_CONFIG || {};
+  const templateUtils = window.IntakeFormTemplateUtils;
   let intake;
 
   function configureFormType(formType) {
-    const betrayal = formType === "Betrayal trauma";
-    const relationshipRepair = formType === "Relationship repair after disclosure";
-    const title = betrayal
-      ? "Betrayal trauma therapy"
-      : relationshipRepair
-        ? "Relationship repair after full disclosure for the betrayed partner"
-        : "Individual therapy";
+    const title = templateUtils.configureGenericIntakeForm(form, formType);
     document.querySelector("#intake-public-title").textContent = title;
     document.title = `${title} | Ayesha Jane`;
-    document.querySelectorAll(".betrayal-intake-only").forEach((section) => {
-      section.hidden = !betrayal;
-      section.querySelectorAll("input, select, textarea").forEach((control) => { control.disabled = !betrayal; });
-    });
-    document.querySelectorAll(".general-intake-only").forEach((section) => {
-      section.hidden = betrayal || relationshipRepair;
-      section.querySelectorAll("input, select, textarea").forEach((control) => { control.disabled = betrayal || relationshipRepair; });
-    });
-    document.querySelectorAll(".relationship-repair-intake-only").forEach((section) => {
-      section.hidden = !relationshipRepair;
-      section.querySelectorAll("input, select, textarea").forEach((control) => { control.disabled = !relationshipRepair; });
-    });
-    const numbers = betrayal || relationshipRepair ? ["8.", "9.", "10.", "11."] : ["3.", "4.", "5.", "6."];
-    document.querySelectorAll(".intake-section-number").forEach((node, index) => { node.textContent = numbers[index]; });
   }
 
   async function call(action, extra = {}) {

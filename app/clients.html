@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Ayesha Jane Clients</title>
-    <link rel="stylesheet" href="styles.css?v=20261207-intake-history-picker" />
+    <link rel="stylesheet" href="styles.css?v=20261208-all-form-responses" />
   </head>
   <body>
     <header class="site-header">
@@ -485,14 +485,14 @@
         </div>
         <section id="intake-response-panel" class="intake-response-panel" hidden>
           <h3>Completed answers</h3>
-          <button id="intake-full-form-button" class="secondary-button" type="button" hidden>View the completed form</button>
+          <button id="intake-full-form-button" class="secondary-button" type="button" hidden>View original form layout</button>
           <div id="intake-answer-summary">
             <p id="intake-signed-by"></p>
             <div id="intake-answers"></div>
           </div>
           <section id="intake-full-form-view" class="intake-full-form-view" hidden>
             <div class="intake-full-form-actions">
-              <p>This is a read-only copy of the form. Selected choices and written answers are shown.</p>
+              <p>Original form layout, read-only. Blank fields and unchecked choices are shown too.</p>
               <button id="intake-full-form-back" class="secondary-button" type="button">Back to answer summary</button>
             </div>
             <div id="intake-full-form-content"></div>
@@ -509,6 +509,7 @@
     <script src="config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="admin-auth.js?v=20261026-reminder-notifications"></script>
-    <script src="clients.js?v=20261207-intake-history-picker"></script>
+    <script src="intake-form-template-utils.js?v=20261208-all-form-responses"></script>
+    <script src="clients.js?v=20261208-all-form-responses"></script>
   </body>
 </html>

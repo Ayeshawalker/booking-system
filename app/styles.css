@@ -3839,8 +3839,24 @@ dd {
 .intake-full-form-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .intake-full-form-actions p { margin: 0; }
 .intake-full-form-readonly input:disabled,
-.intake-full-form-readonly textarea:disabled { opacity: 1; color: #4d3740; background: #fff; }
+.intake-full-form-readonly input:read-only,
+.intake-full-form-readonly textarea:disabled,
+.intake-full-form-readonly textarea:read-only { opacity: 1; color: #4d3740; background: #fff; }
 .intake-full-form-readonly .agreement-choice input:disabled { opacity: 1; accent-color: #bd1765; }
+.intake-unmatched-answers { margin-top: 20px; padding: 18px; border: 2px solid #efd9be; border-radius: 14px; background: #fffaf3; }
+.intake-unmatched-answers h4 { margin-top: 0; }
+.intake-unmatched-answers dl { display: grid; grid-template-columns: minmax(140px, 1fr) 2fr; gap: 8px 16px; }
+.intake-unmatched-answers dt { font-weight: 800; text-transform: capitalize; }
+.intake-unmatched-answers dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.intake-full-form-readonly.impact-form-view .impact-ripple-grid .impact-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.intake-full-form-readonly.impact-form-view .impact-ripple-grid label.impact-option { box-sizing: border-box; display: grid; grid-template-columns: 18px minmax(0, 1fr); align-items: start; width: 100%; gap: 9px; margin: 0; padding: 10px 12px; border-radius: 12px; background: #fff0d2; }
+.intake-full-form-readonly.impact-form-view .impact-ripple-grid input.impact-option-checkbox { width: 18px; height: 18px; margin: 1px 0 0; accent-color: #bd1765; }
+.intake-full-form-readonly.impact-form-view .impact-ripple-grid .impact-option-text { display: block; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  .intake-full-form-readonly.impact-form-view .impact-ripple-grid .impact-options { grid-template-columns: 1fr; }
+  .intake-unmatched-answers dl { grid-template-columns: 1fr; gap: 4px; }
+  .intake-unmatched-answers dd { margin-bottom: 10px; }
+}
 .intake-other-completed-forms { margin: 16px 0; padding: 16px; border: 1px solid #efd9be; border-radius: 14px; background: #fffaf3; }
 .intake-other-completed-forms p { margin: 0 0 12px; }
 .intake-other-completed-forms button { margin-top: 12px; }

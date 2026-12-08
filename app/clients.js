@@ -730,109 +730,167 @@
     });
   }
 
-  function addReadOnlyChoiceGroups(container) {
-    container.querySelectorAll("[data-answer-name][data-answer-options]").forEach((group) => {
-      const choices = JSON.parse(group.dataset.answerOptions);
-      for (const wording of choices) {
-        const label = document.createElement("label");
-        label.className = "agreement-choice";
-        const input = document.createElement("input");
-        input.type = "checkbox";
-        input.name = group.dataset.answerName;
-        input.value = wording;
-        label.append(input, document.createTextNode(wording));
-        group.append(label);
-      }
-    });
-  }
+  function getFullFormTemplateDefinition(intake) {
+    if (!intake || intake.status !== "Completed") return null;
+    // Some historical form versions were not bumped when their wording changed.
+    const createdAt = Date.parse(intake.created_at || "");
+    const hasCreatedAt = Number.isFinite(createdAt);
+    const wasCreatedBefore = (cutoff) => hasCreatedAt && createdAt < Date.parse(cutoff);
+    const genericTypes = new Set([
+      "Individual",
+      "Couple",
+      "Betrayal trauma",
+      "Relationship repair after disclosure",
+    ]);
 
-  function populateReadOnlyIntakeForm(fullForm, intake) {
-    fullForm.hidden = false;
-    fullForm.removeAttribute("id");
-    fullForm.classList.add("intake-full-form-readonly");
-    fullForm.querySelectorAll("button, input[type='submit'], input[type='button']").forEach((control) => {
-      control.disabled = true;
-    });
-    if (fullForm.tagName === "FORM") {
-      fullForm.addEventListener("submit", (event) => event.preventDefault());
-    }
-    addReadOnlyChoiceGroups(fullForm);
-    const answers = intake.answers || {};
-    const signedAt = intake.signed_at ? new Date(intake.signed_at) : null;
-    const signedDate = signedAt && !Number.isNaN(signedAt.getTime())
-      ? `${signedAt.getFullYear()}-${String(signedAt.getMonth() + 1).padStart(2, "0")}-${String(signedAt.getDate()).padStart(2, "0")}`
-      : "";
-
-    fullForm.querySelectorAll("input, textarea, select").forEach((control) => {
-      let value = answers[control.name];
-      if (control.name === "signerName") value = intake.signer_name || "";
-      if (control.name === "signedDate") value = signedDate;
-      if (["confirmAccurate", "confirmAssessment", "confirmNotEmergency"].includes(control.name)) {
-        value = intake.status === "Completed";
-      }
-      const selectedValues = new Set((Array.isArray(value) ? value : value == null ? [] : [value]).map(String));
-      if (control.type === "checkbox" || control.type === "radio") {
-        control.checked = control.type === "checkbox" && ["confirmAccurate", "confirmAssessment", "confirmNotEmergency"].includes(control.name)
-          ? Boolean(value)
-          : selectedValues.has(control.value);
-        control.disabled = true;
+    if (genericTypes.has(intake.form_type)) {
+      let fileName;
+      if (intake.form_version === "2026-08-17") {
+        if (!hasCreatedAt) return null;
+        fileName = wasCreatedBefore("2026-08-19T16:57:01Z")
+          ? "intake-response-templates/sign-intake-2026-08-17.html"
+          : "intake-response-templates/sign-intake-2026-08-19.html";
+      } else if (intake.form_version === "2026-08-27") {
+        fileName = "intake-response-templates/sign-intake-2026-08-27.html";
+      } else if (intake.form_version === "2026-09-16") {
+        if (!hasCreatedAt) return null;
+        fileName = wasCreatedBefore("2026-09-22T14:39:08Z")
+          ? "intake-response-templates/sign-intake-2026-09-16.html"
+          : "sign-intake.html";
+      } else if (intake.form_version === "2026-12-06") {
+        fileName = "sign-intake.html";
       } else {
-        control.value = Array.isArray(value) ? value.join(", ") : String(value ?? "");
-        if (control.type === "date" || control.tagName === "SELECT") control.disabled = true;
-        else control.readOnly = true;
+        return null;
       }
-    });
+      return { kind: "generic", fileName, selector: "#intake-form" };
+    }
+
+    if (intake.form_type === "Partner betrayal trauma" && intake.form_version === "2026-08-27") {
+      if (!hasCreatedAt) return null;
+      const originalSource = wasCreatedBefore("2026-09-16T13:40:45Z");
+      return {
+        kind: "partner-betrayal",
+        fileName: "intake-response-templates/partner-intake-2026-09-13.html",
+        selector: "#partner-intake-source",
+        transformOptions: {
+          convertConfirmationGlyphs: !originalSource,
+          removeBlankParagraphs: !originalSource,
+        },
+        titleText: wasCreatedBefore("2026-09-16T14:53:55Z")
+          ? "Betrayal trauma therapy initial information form"
+          : "Relationship Betrayal – Partner Assessment & Reflection Form",
+      };
+    }
+
+    if (intake.form_type === "Partner initial intake" && intake.form_version === "2026-09-16") {
+      if (!hasCreatedAt) return null;
+      const beforeTitleChange = wasCreatedBefore("2026-11-10T11:58:38Z");
+      const beforeResponseUpdate = wasCreatedBefore("2026-12-07T18:01:19Z");
+      return {
+        kind: "partner-initial",
+        fileName: beforeTitleChange
+          ? "intake-response-templates/partner-initial-2026-09-16.html"
+          : beforeResponseUpdate
+            ? "intake-response-templates/partner-initial-2026-11-10.html"
+            : "relationship-betrayal-partner-intake.html",
+        selector: "#partner-intake-source",
+        titleText: beforeTitleChange
+          ? "Relationship Betrayal – Partner Intake Form"
+          : "Healing Betrayal Trauma - Partner Intake Form",
+      };
+    }
+
+    if (intake.form_type === "Partner relationship after disclosure" && intake.form_version === "2026-12-07") {
+      return {
+        kind: "partner-after-disclosure",
+        fileName: "partner-after-disclosure-intake.html",
+        selector: "#partner-after-disclosure-form",
+        titleText: "Relationship repair after full disclosure",
+      };
+    }
+
+    if (intake.form_type === "Impact statement") {
+      let fileName;
+      if (intake.form_version === "2026-08-27") {
+        if (!hasCreatedAt) return null;
+        fileName = wasCreatedBefore("2026-08-28T07:33:43Z")
+          ? "intake-response-templates/impact-statement-2026-08-27.html"
+          : "intake-response-templates/impact-statement-2026-08-28.html";
+      } else if (intake.form_version === "2026-09-16") {
+        fileName = "intake-response-templates/impact-statement-2026-08-28.html";
+      } else {
+        return null;
+      }
+      return { kind: "impact", fileName, selector: "main.impact-shell", titleText: "Impact Statement" };
+    }
+
+    return null;
   }
 
-  async function renderReadOnlyIntakeTemplate(intake, fileName, selector, titleText) {
+  async function loadReadOnlyIntakeSource(definition) {
     const publicBaseUrl = window.BOOKING_CONFIG?.publicClientBaseUrl || location.href;
-    const response = await fetch(new URL(fileName, publicBaseUrl), { cache: "no-cache" });
+    const response = await fetch(new URL(definition.fileName, publicBaseUrl), { cache: "no-cache" });
     if (!response.ok) throw new Error("The original intake form template could not be loaded.");
     const sourceDocument = new DOMParser().parseFromString(await response.text(), "text/html");
-    const source = sourceDocument.querySelector(selector);
+    const source = sourceDocument.querySelector(definition.selector);
     if (!source) throw new Error("The original intake form template is missing its questions.");
+    return source;
+  }
 
-    const fullForm = source.cloneNode(true);
-    populateReadOnlyIntakeForm(fullForm, intake);
-
+  function showReadOnlyIntakeForm(titleText, fullForm) {
     const title = document.createElement("h4");
     title.textContent = titleText;
     controls.intakeFullFormContent.replaceChildren(title, fullForm);
   }
 
-  async function renderPartnerInitialFullForm(intake) {
-    if (intake.form_version !== "2026-09-16") {
-      throw new Error(`No exact form template is available for saved version ${intake.form_version || "unknown"}.`);
-    }
-    await renderReadOnlyIntakeTemplate(
-      intake,
-      "relationship-betrayal-partner-intake.html",
-      "#partner-intake-source",
-      "Healing Betrayal Trauma - Partner Intake Form",
-    );
+  async function renderGenericFullForm(intake, definition) {
+    const fullForm = (await loadReadOnlyIntakeSource(definition)).cloneNode(true);
+    const title = window.IntakeFormTemplateUtils.configureGenericIntakeForm(fullForm, intake.form_type);
+    window.IntakeFormTemplateUtils.populateReadOnlyIntakeForm(fullForm, intake);
+    showReadOnlyIntakeForm(title, fullForm);
   }
 
-  async function renderPartnerAfterDisclosureFullForm(intake) {
-    if (intake.form_version !== "2026-12-07") {
-      throw new Error(`No exact form template is available for saved version ${intake.form_version || "unknown"}.`);
-    }
-    await renderReadOnlyIntakeTemplate(
-      intake,
-      "partner-after-disclosure-intake.html",
-      "#partner-after-disclosure-form",
-      "Relationship repair after full disclosure",
-    );
+  async function renderPartnerBetrayalFullForm(intake, definition) {
+    const fullForm = (await loadReadOnlyIntakeSource(definition)).cloneNode(true);
+    window.IntakeFormTemplateUtils.preparePartnerBetrayalSource(fullForm, definition.transformOptions);
+    window.IntakeFormTemplateUtils.populateReadOnlyIntakeForm(fullForm, intake);
+    showReadOnlyIntakeForm(definition.titleText, fullForm);
+  }
+
+  async function renderPartnerInitialFullForm(intake, definition) {
+    const fullForm = (await loadReadOnlyIntakeSource(definition)).cloneNode(true);
+    window.IntakeFormTemplateUtils.preparePartnerInitialOptions(fullForm);
+    window.IntakeFormTemplateUtils.populateReadOnlyIntakeForm(fullForm, intake);
+    showReadOnlyIntakeForm(definition.titleText, fullForm);
+  }
+
+  async function renderPartnerAfterDisclosureFullForm(intake, definition) {
+    const fullForm = (await loadReadOnlyIntakeSource(definition)).cloneNode(true);
+    window.IntakeFormTemplateUtils.populateReadOnlyIntakeForm(fullForm, intake);
+    showReadOnlyIntakeForm(definition.titleText, fullForm);
+  }
+
+  async function renderImpactFullForm(intake, definition) {
+    const shell = (await loadReadOnlyIntakeSource(definition)).cloneNode(true);
+    shell.querySelector("#impact-loading")?.remove();
+    shell.querySelector("#impact-error")?.remove();
+    const fullForm = shell.querySelector("#impact-form");
+    if (!fullForm) throw new Error("The original Impact Statement template is missing its questions.");
+    window.IntakeFormTemplateUtils.populateImpactOptions(fullForm);
+    window.IntakeFormTemplateUtils.renderImpactReflections(fullForm, intake.answers?.impact_reflections);
+    fullForm.classList.add("impact-form-view");
+    fullForm.querySelector(".impact-progress")?.remove();
+    fullForm.querySelector("#impact-progress-copy")?.remove();
+    fullForm.querySelector("#impact-message")?.remove();
+    window.IntakeFormTemplateUtils.populateReadOnlyIntakeForm(fullForm, intake);
+    showReadOnlyIntakeForm(definition.titleText, shell);
   }
 
   function resetFullIntakeView(intake) {
     controls.intakeAnswerSummary.hidden = false;
     controls.intakeFullFormView.hidden = true;
     controls.intakeFullFormContent.replaceChildren();
-    controls.intakeFullFormButton.hidden = !(
-      intake?.status === "Completed" &&
-      ((intake.form_type === "Partner initial intake" && intake.form_version === "2026-09-16") ||
-        (intake.form_type === "Partner relationship after disclosure" && intake.form_version === "2026-12-07"))
-    );
+    controls.intakeFullFormButton.hidden = !getFullFormTemplateDefinition(intake);
   }
 
   function showIntake(intake) {
@@ -1428,15 +1486,24 @@
   controls.intakeFullFormButton.addEventListener("click", async () => {
     const intake = currentIntake;
     if (!intake || intake.status !== "Completed") return;
+    const definition = getFullFormTemplateDefinition(intake);
+    if (!definition) {
+      controls.intakeMessage.textContent = `The complete form view is not available for saved version ${intake.form_version || "unknown"}.`;
+      return;
+    }
     controls.intakeFullFormButton.disabled = true;
     controls.intakeMessage.textContent = "";
     try {
-      if (intake.form_type === "Partner initial intake") {
-        await renderPartnerInitialFullForm(intake);
-      } else if (intake.form_type === "Partner relationship after disclosure") {
-        await renderPartnerAfterDisclosureFullForm(intake);
-      } else {
-        return;
+      if (definition.kind === "generic") {
+        await renderGenericFullForm(intake, definition);
+      } else if (definition.kind === "partner-betrayal") {
+        await renderPartnerBetrayalFullForm(intake, definition);
+      } else if (definition.kind === "partner-initial") {
+        await renderPartnerInitialFullForm(intake, definition);
+      } else if (definition.kind === "partner-after-disclosure") {
+        await renderPartnerAfterDisclosureFullForm(intake, definition);
+      } else if (definition.kind === "impact") {
+        await renderImpactFullForm(intake, definition);
       }
       controls.intakeAnswerSummary.hidden = true;
       controls.intakeFullFormView.hidden = false;
