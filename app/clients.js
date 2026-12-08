@@ -893,6 +893,37 @@
     controls.intakeFullFormButton.hidden = !getFullFormTemplateDefinition(intake);
   }
 
+  async function openFullFormView(intake) {
+    if (!intake || intake.status !== "Completed") return;
+    const definition = getFullFormTemplateDefinition(intake);
+    if (!definition) {
+      controls.intakeMessage.textContent = `The complete form view is not available for saved version ${intake.form_version || "unknown"}.`;
+      return;
+    }
+    controls.intakeFullFormButton.disabled = true;
+    controls.intakeMessage.textContent = "";
+    try {
+      if (definition.kind === "generic") {
+        await renderGenericFullForm(intake, definition);
+      } else if (definition.kind === "partner-betrayal") {
+        await renderPartnerBetrayalFullForm(intake, definition);
+      } else if (definition.kind === "partner-initial") {
+        await renderPartnerInitialFullForm(intake, definition);
+      } else if (definition.kind === "partner-after-disclosure") {
+        await renderPartnerAfterDisclosureFullForm(intake, definition);
+      } else if (definition.kind === "impact") {
+        await renderImpactFullForm(intake, definition);
+      }
+      controls.intakeAnswerSummary.hidden = true;
+      controls.intakeFullFormView.hidden = false;
+      controls.intakeFullFormButton.hidden = true;
+    } catch (error) {
+      controls.intakeMessage.textContent = `The complete form view could not be loaded. ${error.message}`;
+    } finally {
+      controls.intakeFullFormButton.disabled = false;
+    }
+  }
+
   function showIntake(intake) {
     currentIntake = intake || null;
     resetFullIntakeView(currentIntake);
@@ -986,6 +1017,7 @@
         controls.intakeStatus.textContent = "No active link or completed intake was found on this client record. If you saw answers previously, they may be saved under a different client record.";
       }
     }
+    if (data?.status === "Completed") await openFullFormView(data);
   }
 
   async function createIntakeLink() {
@@ -1477,6 +1509,7 @@
       controls.intakeFormType.value = data.form_type;
       controls.intakeOtherCompletedForms.hidden = true;
       showIntake(data);
+      await openFullFormView(data);
     } catch (error) {
       controls.intakeMessage.textContent = `The saved form could not be loaded. ${error.message}`;
     } finally {
@@ -1484,35 +1517,7 @@
     }
   });
   controls.intakeFullFormButton.addEventListener("click", async () => {
-    const intake = currentIntake;
-    if (!intake || intake.status !== "Completed") return;
-    const definition = getFullFormTemplateDefinition(intake);
-    if (!definition) {
-      controls.intakeMessage.textContent = `The complete form view is not available for saved version ${intake.form_version || "unknown"}.`;
-      return;
-    }
-    controls.intakeFullFormButton.disabled = true;
-    controls.intakeMessage.textContent = "";
-    try {
-      if (definition.kind === "generic") {
-        await renderGenericFullForm(intake, definition);
-      } else if (definition.kind === "partner-betrayal") {
-        await renderPartnerBetrayalFullForm(intake, definition);
-      } else if (definition.kind === "partner-initial") {
-        await renderPartnerInitialFullForm(intake, definition);
-      } else if (definition.kind === "partner-after-disclosure") {
-        await renderPartnerAfterDisclosureFullForm(intake, definition);
-      } else if (definition.kind === "impact") {
-        await renderImpactFullForm(intake, definition);
-      }
-      controls.intakeAnswerSummary.hidden = true;
-      controls.intakeFullFormView.hidden = false;
-      controls.intakeFullFormButton.hidden = true;
-    } catch (error) {
-      controls.intakeMessage.textContent = `The complete form view could not be loaded. ${error.message}`;
-    } finally {
-      controls.intakeFullFormButton.disabled = false;
-    }
+    await openFullFormView(currentIntake);
   });
   controls.intakeFullFormBackButton.addEventListener("click", () => {
     controls.intakeAnswerSummary.hidden = false;
